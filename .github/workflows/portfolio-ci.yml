@@ -1,0 +1,74 @@
+name: Portfolio CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-24.04
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 6
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/portfolio_ci
+      HOST: 127.0.0.1
+      PORT: 3000
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix client ci
+      - name: Lint, unit test and build
+        run: |
+          npm run lint
+          npm run test:unit
+          npm run build
+      - name: Run Cypress against the built app
+        shell: bash
+        run: |
+          export NODE_ENV=production
+          export JWT_SECRET="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+          export PORTFOLIO_ADMIN_EMAIL="portfolio-admin@example.test"
+          export PORTFOLIO_ADMIN_PASSWORD="$(node -p "require('node:crypto').randomBytes(20).toString('hex')")"
+          echo "::add-mask::$JWT_SECRET"
+          echo "::add-mask::$PORTFOLIO_ADMIN_PASSWORD"
+          npm run admin:create
+          node server.js &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/health
+          npm run test:e2e
+      - name: Upload Cypress evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-evidence
+          path: |
+            cypress/screenshots
+            cypress/videos
