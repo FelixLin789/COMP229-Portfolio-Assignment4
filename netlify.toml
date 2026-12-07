@@ -1,0 +1,34 @@
+[build]
+  command = "npm --prefix client ci --include=dev && npm run build"
+  publish = "client/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  CYPRESS_INSTALL_BINARY = "0"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["mongoose"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/portfolio-api/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/auth/*"
+  to = "/.netlify/functions/portfolio-api/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
