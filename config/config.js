@@ -1,8 +1,4 @@
 import { randomBytes } from "node:crypto";
-import { fileURLToPath } from "node:url";
-import dotenv from "dotenv";
-
-dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true });
 
 const env = process.env.NODE_ENV || "development";
 const { JWT_SECRET, MONGODB_URI } = process.env;

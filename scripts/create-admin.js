@@ -1,3 +1,4 @@
+import "../config/load-local-env.js";
 import mongoose from "mongoose";
 import config from "../config/config.js";
 import User from "../server/models/user.model.js";

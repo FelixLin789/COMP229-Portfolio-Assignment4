@@ -1,11 +1,15 @@
+import "./config/load-local-env.js";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import config from "./config/config.js";
 import { connectDatabase } from "./server/database.js";
-import app from "./server/express.js";
+import createApp from "./server/express.js";
 
 try {
   await connectDatabase();
   console.info("Connected to MongoDB.");
+  const clientDirectory = fileURLToPath(new URL("./client/dist/", import.meta.url));
+  const app = createApp({ clientDirectory });
   const server = app.listen(config.port, config.host, () => {
     console.info("Portfolio listening on port %s.", config.port);
   });

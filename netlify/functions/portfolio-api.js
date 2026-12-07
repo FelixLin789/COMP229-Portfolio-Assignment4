@@ -1,8 +1,8 @@
 import serverless from "serverless-http";
 import { connectDatabase } from "../../server/database.js";
-import app from "../../server/express.js";
+import createApp from "../../server/express.js";
 
-const serve = serverless(app);
+const serve = serverless(createApp());
 const functionPrefix = "/.netlify/functions/portfolio-api";
 
 export async function handler(event, context) {
