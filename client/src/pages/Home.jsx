@@ -34,6 +34,10 @@ function Home() {
                     To write clean, reliable software that makes everyday information easier
                     to understand, and to keep learning something new with every project.
                 </p>
+                <p>
+                    I’m looking for a software engineering co-op in Toronto. If you’d like to discuss
+                    a role or a project, <Link to="/contact">get in touch</Link>.
+                </p>
             </div>
         </section>
     );
